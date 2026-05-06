@@ -1,11 +1,19 @@
 # Functions & Arrow Functions
 
-> 💡 **เป้าหมาย:** เข้าใจการเขียนฟังก์ชันทั้งแบบ `function` และ arrow function (`=>`) รู้ว่าแต่ละแบบใช้เมื่อไร — เพราะ controller และ middleware ทุกตัวในโปรเจกต์นี้คือฟังก์ชัน
+> 💡 **เป้าหมาย:** หลังจากเรียนหัวข้อนี้ คุณจะสามารถเขียนฟังก์ชันทั้งแบบ `function` และ arrow function ได้ถูกต้อง รวมถึงอ่านโค้ด controller และ middleware ในโปรเจกต์นี้ออกได้ทั้งหมด
 
 
 ## 📖 ทฤษฎีและแนวคิด (Theory & Concepts)
 
-### 1. ฟังก์ชันใน JavaScript มีกี่แบบ?
+### 1. ทำไมถึงต้องรู้เรื่องนี้?
+
+โปรเจกต์นี้มี controller 9 ไฟล์ และ middleware อีกหลายตัว — ทุกตัวคือฟังก์ชัน ถ้าไม่เข้าใจ syntax ของฟังก์ชัน จะอ่านโค้ดไม่ออกตั้งแต่บรรทัดแรก
+
+> 🧠 **อุปมา:** ฟังก์ชันเหมือน **สูตรอาหาร** — มีชื่อ, มีวัตถุดิบ (parameter), มีขั้นตอน (body), และได้ผลลัพธ์ออกมา (return value) เรียกครั้งเดียวกับเรียกพันครั้ง ผลลัพธ์ก็เหมือนกัน
+
+ปัญหาที่เกิดถ้าไม่รู้เรื่องนี้: ลืมใส่ `=>`, ลืม `return` เมื่อมี `{ }`, หรือเรียก `next()` ไม่ถูกใน middleware — ซึ่งเป็นข้อผิดพลาดที่พบบ่อยที่สุด
+
+### 2. ฟังก์ชันใน JavaScript มีกี่แบบ?
 
 ```text
 JavaScript Functions
@@ -25,7 +33,7 @@ JavaScript Functions
 - **Arrow Function** — ใน controller, callback ของ `pool.execute()`, middleware
 - **Function Declaration/Expression** — ใน utility function ระดับ module
 
-### 2. Arrow Function — Syntax
+### 3. Arrow Function — Syntax
 
 ```text
 แบบเต็ม (มีหลาย statement):
@@ -44,7 +52,7 @@ const double = n => n * 2
 const greet = () => 'Hello'
 ```
 
-### 3. Parameter และ Default Value
+### 4. Parameter และ Default Value
 
 ```text
 Default parameter — ค่าที่ใช้เมื่อไม่ได้ส่ง argument มา:
@@ -57,7 +65,7 @@ greet()            → "Hello, Guest!"
 const parsePagination = (query, defaultLimit = 20) => { ... }
 ```
 
-### 4. Rest Parameters และ Arguments
+### 5. Rest Parameters และ Arguments
 
 ```text
 Rest parameter (...args) — รับ argument ที่เหลือเป็น array:
@@ -69,7 +77,7 @@ function old() { console.log(arguments) }   // ✅
 const arrow = () => { console.log(arguments) }  // ❌ ReferenceError
 ```
 
-### 5. ฟังก์ชัน vs Arrow Function — ความต่างหลัก
+### 6. ฟังก์ชัน vs Arrow Function — ความต่างหลัก
 
 ```text
 ┌──────────────────────────────────────────────────────┐
@@ -87,20 +95,57 @@ const arrow = () => { console.log(arguments) }  // ❌ ReferenceError
 - Express middleware → arrow function ปกติ
 ```
 
-### 6. Express Controller Pattern
+### 7. Function as Callback
 
-ทุก controller function ในโปรเจกต์รับ `(req, res)` เป็น parameter:
+ฟังก์ชันใน JavaScript เป็น **first-class value** — ส่งเป็น argument ของฟังก์ชันอื่นได้ ฟังก์ชันที่รับฟังก์ชันเป็น argument เรียกว่า **higher-order function**
 
 ```text
-Request Object (req):
-  req.body        ← ข้อมูลจาก POST/PUT body (JSON)
-  req.params.id   ← :id จาก URL path
-  req.query.page  ← ?page=1 จาก URL query string
-  req.user        ← ข้อมูล user จาก JWT (ใส่โดย authenticate middleware)
+const run = (task, onDone) => {
+  task()
+  onDone()    ← เรียก callback หลัง task เสร็จ
+}
 
-Response Object (res):
-  res.json({ ... })           ← ส่ง JSON response
-  res.status(404).json({...}) ← พร้อม HTTP status code
+run(
+  () => console.log('ทำงาน...'),     ← task
+  () => console.log('เสร็จแล้ว!'),  ← callback (onDone)
+)
+```
+
+`setTimeout`, `setInterval`, `Array.map()`, `Array.filter()` ล้วนรับ callback เป็น argument ทั้งหมด — pattern นี้พบเห็นได้ทั่วไปใน JavaScript
+
+## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ
+
+```js
+// ❌ ผิด — ลืมใส่ => ใน arrow function
+const getUser = (id) {        // SyntaxError: Unexpected token '{'
+  return { id }
+}
+
+// ✅ ถูก
+const getUser = (id) => {
+  return { id }
+}
+```
+
+```js
+// ❌ ผิด — มี { } แต่ลืม return
+const double = (n) => { n * 2 }
+
+console.log(double(5))   // undefined ← ไม่ใช่ 10!
+
+// ✅ ถูก — ใส่ return
+const double = (n) => { return n * 2 }
+
+// ✅ ถูก — หรือใช้ implicit return (ลบ { } ออก)
+const double = (n) => n * 2
+```
+
+```js
+// ❌ ผิด — ส่ง arrow function ที่ return ผิด
+const doubled = [1, 2, 3].map(n => { n * 2 })   // [undefined, undefined, undefined]
+
+// ✅ ถูก — ไม่มี {} → implicit return
+const doubled2 = [1, 2, 3].map(n => n * 2)   // [2, 4, 6]
 ```
 
 ---
@@ -154,43 +199,40 @@ console.log(sumScores(18.5, 35, 5))   // 58.5
 console.log(sumScores(20, 40))         // 60
 ```
 
-```js [03-controller-pattern.js]
-// รูปแบบ controller จริงในโปรเจกต์
+```js [03-callback-pattern.js]
+// ── Higher-order function & Callback ──────────────────
 
-// ตัวอย่าง: authController.js
-const login = async (req, res) => {
-  const { username, password } = req.body
-
-  if (!username || !password) {
-    return res.status(400).json({
-      success: false,
-      message: 'Username and password are required',
-      meta: {},
-    })
+// ฟังก์ชันที่รับฟังก์ชันเป็น argument = higher-order function
+const repeat = (n, action) => {
+  for (let i = 1; i <= n; i++) {
+    action(i)
   }
-
-  // ... logic ...
-  // res.json({ success: true, data: { token, user }, meta: {} })
 }
 
-// ตัวอย่าง: middleware pattern
-const authenticate = (req, res, next) => {
-  const authHeader = req.headers.authorization
-  if (!authHeader) {
-    return res.status(401).json({ success: false, message: 'No token', meta: {} })
-  }
-  // ... verify token ...
-  next()
-}
+repeat(3, (i) => console.log(`รอบที่ ${i}`))
+// รอบที่ 1
+// รอบที่ 2
+// รอบที่ 3
 
-// ตัวอย่าง: callback ใน pool.execute
-const getUsers = async (req, res) => {
-  const [rows] = await pool.execute('SELECT id, username FROM users')
-  // rows เป็น array ของ object
-  res.json({ success: true, data: rows, meta: {} })
-}
+// setTimeout ใช้ callback — รอ 0ms แล้วเรียก fn
+setTimeout(() => console.log('delayed!'), 0)
+console.log('immediate')
+// immediate
+// delayed!    ← callback รันหลัง call stack ว่าง
 
-module.exports = { login, authenticate, getUsers }
+// ฟังก์ชันที่คืนฟังก์ชัน (factory function)
+const makeMultiplier = (factor) => (n) => n * factor
+
+const double = makeMultiplier(2)
+const triple = makeMultiplier(3)
+
+console.log(double(5))   // 10
+console.log(triple(5))   // 15
+
+// ใช้กับ array methods — map/filter/find รับ callback
+const scores = [85, 45, 92, 60]
+const passed = scores.filter(s => s >= 60)   // callback คือ s => s >= 60
+console.log(passed)   // [85, 92, 60]
 ```
 :::
 
@@ -224,8 +266,6 @@ console.log(formatName('John', 'Doe'))  // "John Doe"
 console.log(formatName('Alice'))        // "Alice"
 console.log(calcTotal(18.5, 35, 5))    // 58.5
 ```
-
----
 
 **โจทย์ที่ 2:** โค้ดด้านล่างมีข้อผิดพลาด ให้หาและแก้ไข:
 
@@ -268,14 +308,14 @@ Expected Output:
 ## 🗣️ ทบทวน (Review)
 
 ::: details ❓ คำถามที่ 1: เมื่อไรควรใช้ arrow function แทน regular function?
-**คำถาม:** ถ้าต้องเขียน controller function ควรใช้ arrow function หรือ function declaration?
+**คำถาม:** ถ้าต้องเขียน callback สำหรับ `setTimeout` หรือ `Array.map()` ควรใช้ arrow function หรือ function declaration?
 
-**แนวคำตอบ:** ในโปรเจกต์นี้ใช้ arrow function เสมอสำหรับ controller และ middleware เพราะ:
-- ไม่ต้องการ `this` binding (Express ไม่ใช้ `this`)
-- Syntax กระชับกว่า
-- Consistent กับ callback ของ `pool.execute()` และ middleware chain
+**แนวคำตอบ:** ใช้ arrow function เสมอสำหรับ callback เพราะ:
+- Syntax กระชับกว่า — `n => n * 2` อ่านง่ายกว่า `function(n) { return n * 2 }`
+- ไม่ต้องการ `this` binding (callback ส่วนใหญ่ไม่ใช้ `this`)
+- Consistent กับ code ที่เขียน modern JavaScript
 
-`function declaration` ใช้เฉพาะกรณีที่ต้องการ hoisting (เรียกก่อนประกาศ) ซึ่งในโปรเจกต์นี้แทบไม่จำเป็น
+`function declaration` ใช้เมื่อต้องการ hoisting (เรียกก่อนประกาศ) หรือเมื่อต้องการ `arguments` object
 :::
 
 ::: details ❓ คำถามที่ 2: implicit return คืออะไร?

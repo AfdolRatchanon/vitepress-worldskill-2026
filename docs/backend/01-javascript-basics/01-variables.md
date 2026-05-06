@@ -1,11 +1,19 @@
 # Variables & Data Types
 
-> 💡 **เป้าหมาย:** เข้าใจความแตกต่างระหว่าง `const` และ `let` และรู้จักชนิดข้อมูลพื้นฐานใน JavaScript ที่ใช้ในทุกบรรทัดของ backend — เป็นรากฐานที่ขาดไม่ได้ก่อนเขียน controller หรือ middleware ใดๆ
+> 💡 **เป้าหมาย:** หลังจากเรียนหัวข้อนี้ คุณจะสามารถประกาศตัวแปรได้ถูกต้อง เลือกใช้ `const` หรือ `let` ได้เหมาะสม และระบุชนิดข้อมูลที่ใช้ในทุกบรรทัดของ backend ได้
 
 
 ## 📖 ทฤษฎีและแนวคิด (Theory & Concepts)
 
-### 1. const, let, var — อะไรคืออะไร?
+### 1. ทำไมถึงต้องรู้เรื่องนี้?
+
+ทุกโปรแกรมต้องเก็บข้อมูลชั่วคราวระหว่างทำงาน — ชื่อผู้ใช้ที่ login มา, คะแนนที่คำนวณได้, หรือ rows ที่ดึงจาก database ล้วนต้องเก็บไว้ใน **ตัวแปร (variable)** ก่อน
+
+> 🧠 **อุปมา:** ตัวแปรเหมือน **กล่องที่มีป้ายชื่อ** — `const` คือกล่องที่ติดกาวป้ายชื่อถาวร เปลี่ยนป้ายไม่ได้ แต่เปลี่ยนของข้างในได้ / `let` คือกล่องที่ป้ายชื่อเปลี่ยนได้ตลอด / `var` คือกล่องไม่มีฝา ของหล่นออกมาที่ไหนก็ได้
+
+ถ้าไม่เข้าใจเรื่องนี้จะเกิดปัญหาเช่น: ประกาศตัวแปรแล้ว error ลึกลับ, ค่าถูกเขียนทับโดยไม่ตั้งใจ, หรือ `null` กับ `undefined` ทำให้โปรแกรม crash
+
+### 2. const, let, var — อะไรคืออะไร?
 
 JavaScript มีคำสั่งประกาศตัวแปร 3 แบบ แต่ในโปรเจกต์นี้จะใช้แค่ 2 แบบ คือ **`const`** และ **`let`**
 
@@ -18,7 +26,7 @@ JavaScript มีคำสั่งประกาศตัวแปร 3 แบ
 > **กฎง่ายๆ:** ใช้ `const` เสมอ ถ้าจำเป็นต้องเปลี่ยนค่าค่อยเปลี่ยนเป็น `let`
 
 
-### Block Scope คืออะไร?
+#### Block Scope คืออะไร?
 
 "Block" คือโค้ดที่อยู่ในวงเล็บปีกกา `{ }` เช่น if, for, function — ตัวแปรที่ประกาศด้วย `const` หรือ `let` จะ "มีชีวิต" แค่ภายใน block นั้น
 
@@ -39,7 +47,7 @@ JavaScript มีคำสั่งประกาศตัวแปร 3 แบ
 +--------------------------------------------------+
 ```
 
-### 2. ชนิดข้อมูลใน JavaScript (Data Types)
+### 3. ชนิดข้อมูลใน JavaScript (Data Types)
 
 JavaScript มีชนิดข้อมูล 2 กลุ่มหลัก:
 
@@ -58,7 +66,7 @@ JavaScript Data Types
     └── array     → [{ id:1, ... }, { id:2, ... }]  ← rows จาก DB
 ```
 
-### 3. ชนิดข้อมูลที่ใช้ในโปรเจกต์นี้
+### 4. ชนิดข้อมูลที่ใช้ในโปรเจกต์นี้
 
 | ชนิด | ตัวอย่างในโปรเจกต์ | ตัวแปร/ค่า |
 |------|-------------------|-----------|
@@ -68,9 +76,9 @@ JavaScript Data Types
 | `null` | `null` | ไม่พบข้อมูล → `rows[0] \|\| null` |
 | `undefined` | `undefined` | query param ที่ไม่ส่งมา |
 | `object` | `{ id: 1, username: 'judge01', role: 'judge' }` | user object, session object |
-| `array` | `[{ id:1, ... }, { id:2, ... }]` | rows จาก `pool.execute()` |
+| `array` | `[{ id:1, ... }, { id:2, ... }]` | รายการข้อมูล, list ของ users |
 
-### 4. typeof — ตรวจสอบชนิดข้อมูล
+### 5. typeof — ตรวจสอบชนิดข้อมูล
 
 `typeof` คืนค่าเป็น string บอกชนิดของตัวแปร
 
@@ -87,7 +95,7 @@ typeof []          → "object"    ← ⚠️ array ก็เป็น object �
 typeof function(){} → "function" ✓
 ```
 
-### 5. null vs undefined — ต่างกันอย่างไร?
+### 6. null vs undefined — ต่างกันอย่างไร?
 
 ```text
 null      = "ไม่มีค่า" แบบ ตั้งใจ
@@ -97,15 +105,69 @@ undefined = "ไม่มีค่า" แบบ ไม่ได้ตั้ง�
            เช่น: ไม่ส่ง query param มา → req.query.session_id เป็น undefined
 ```
 
-จากโค้ดจริงใน `statisticsController.js`:
+ตัวอย่าง:
 ```js
-// session_id อาจเป็น undefined ถ้า client ไม่ส่งมา
-const { format = 'json', session_id } = req.query
-//                         ↑ undefined ถ้าไม่ส่งมา
+// undefined — key ที่ไม่มีใน object
+const config = { theme: 'dark' }
+const fontSize = config.fontSize   // undefined — ไม่มี key นี้
 
-// rows[0] คือ object ถ้าพบ, หรือ undefined ถ้าไม่พบ
-// || null แปลง undefined → null ให้ชัดเจนกว่า
-return rows[0] || null
+// undefined — หา element ใน array ไม่พบ
+const users = [{ id: 1, name: 'Alice' }]
+const found = users.find(u => u.id === 99)   // undefined
+const safe  = found || null   // แปลง undefined → null ให้ชัดเจนขึ้น
+
+// null — ตั้งใจให้ว่างเปล่า
+const currentUser = null   // ยังไม่ได้ login
+```
+
+## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ
+
+```js
+// ❌ ผิด — ใช้ var ทำให้ตัวแปรรั่วออกนอก block
+var userId = 5
+if (true) {
+  var userId = 99   // เขียนทับตัวเดิมโดยไม่ตั้งใจ!
+}
+console.log(userId)  // 99 ← ไม่ใช่ 5 ที่ตั้งใจไว้
+
+// ✅ ถูก — ใช้ const/let เพื่อจำกัดขอบเขต
+const userId2 = 5
+if (true) {
+  const userId2 = 99   // คนละตัวกัน — ไม่ได้เขียนทับ
+}
+console.log(userId2)  // 5 ✓
+```
+
+```js
+// ❌ ผิด — พยายามเปลี่ยนค่า const
+const username = 'judge01'
+username = 'manager01'  // TypeError: Assignment to constant variable.
+
+// ✅ ถูก — ถ้าต้องเปลี่ยนค่า ใช้ let
+let username2 = 'judge01'
+username2 = 'manager01'  // ✓
+```
+
+```js
+// ❌ ผิด — เช็ค null ด้วย typeof
+const result = null
+if (typeof result === 'null') {   // ไม่มีทาง true! typeof null คือ 'object'
+  console.log('ไม่มีผล')
+}
+
+// ✅ ถูก — เปรียบเทียบตรงๆ
+if (result === null) {
+  console.log('ไม่มีผล')   // ✓
+}
+```
+
+```js
+// ❌ ผิด — เช็ค array ด้วย typeof
+const rows = [1, 2, 3]
+if (typeof rows === 'array') { ... }  // ไม่มีทาง true! typeof array คือ 'object'
+
+// ✅ ถูก
+if (Array.isArray(rows)) { ... }   // true ✓
 ```
 
 ---
@@ -183,26 +245,31 @@ console.log(typeof rows)       // "object"  ← array ก็เป็น object
 console.log(Array.isArray(rows)) // true ← วิธีเช็ค array ที่ถูกต้อง
 ```
 
-```js [03-project-usage.js]
-// ตัวอย่างการใช้งานจริงใน backend
+```js [03-type-checking.js]
+// ตรวจสอบและแปลงชนิดข้อมูล
 
-// จาก authController.js — ดึงค่าจาก request
-const { username, password } = req.body
-// username และ password เป็น string
+// string → number (ค่าที่มาจาก input มักเป็น string เสมอ)
+const pageStr  = '3'
+const scoreStr = '18.50'
 
-// จาก submissionsController.js — ตรวจสอบก่อนใช้งาน
-if (!frontend_url || !backend_url) {
-  // !undefined → true, !'' → true, !'http://...' → false
-  return res.status(400).json({ success: false, message: 'Both URLs are required' })
+const page  = parseInt(pageStr)      // 3     (number)
+const score = parseFloat(scoreStr)   // 18.5  (number)
+
+console.log(typeof pageStr)   // 'string'
+console.log(typeof page)      // 'number'
+
+// NaN — เกิดเมื่อแปลงค่าที่ไม่ใช่ตัวเลข
+console.log(parseInt('abc'))        // NaN
+console.log(isNaN(parseInt('abc'))) // true
+
+// เช็ค null/undefined ก่อนใช้งาน
+const result = null
+if (result === null) {
+  console.log('ยังไม่มีข้อมูล')
 }
 
-// จาก statisticsController.js — ค่า default
-const sessionId = session?.id ?? 0
-// session.id เป็น number, ?? 0 คือถ้าไม่มีให้ใช้ 0
-
-// จาก paginate.js — แปลงชนิดข้อมูล
-const page  = Math.max(1, parseInt(req.query.page) || 1)
-// req.query.page เป็น string! ต้องแปลงเป็น number ด้วย parseInt
+let pending
+console.log(pending + 10)   // NaN ← undefined + number = NaN
 ```
 :::
 
@@ -231,8 +298,6 @@ true
 - `candidates` — array ของชื่อ candidates อย่างน้อย 3 คน
 
 แล้ว `console.log` ทุกตัวแปรพร้อม `typeof` ของแต่ละตัว
-
----
 
 **โจทย์ที่ 2:** โค้ดด้านล่างมีข้อผิดพลาด 3 จุด ให้หาและแก้ไขให้ถูกต้อง:
 

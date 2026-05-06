@@ -1,11 +1,15 @@
 # String & Array Methods
 
-> 💡 **เป้าหมาย:** รู้จัก method ของ string และ array ที่ใช้จริงในโปรเจกต์ — ตั้งแต่การ validate URL, แปลง DB rows ให้อยู่ในรูปที่ต้องการ, ไปจนถึงการสร้าง CSV report ที่ manager export ได้
+> 💡 **เป้าหมาย:** หลังจากเรียนหัวข้อนี้ คุณจะสามารถใช้ string และ array method ที่ใช้จริงในโปรเจกต์ได้ — ตั้งแต่ validate URL, แยก JWT token, แปลง DB rows, ไปจนถึงสร้าง CSV report
 
 
 ## 📖 ทฤษฎีและแนวคิด (Theory & Concepts)
 
-### 1. String คืออะไรในโปรเจกต์นี้?
+### 1. ทำไมถึงต้องรู้เรื่องนี้?
+
+ข้อมูลที่ได้จาก client และ database อยู่ในรูป string และ array เกือบทั้งหมด — username, URL, JWT token ล้วนเป็น string; rows ที่ได้จาก `pool.execute()` เป็น array ของ object ทุกครั้ง ถ้าไม่รู้ method เหล่านี้ จะไม่สามารถ validate input, แปลงข้อมูล หรือสร้าง CSV report ได้เลย
+
+> 🧠 **อุปมา:** String method เหมือน **กรรไกรและเทป** — ตัด, ต่อ, และแปลง text ได้ตามต้องการ; Array method เหมือน **สายพานผลิตภัณฑ์** — วิ่งผ่าน rows ทีละตัวแล้วทำอะไรบางอย่างกับแต่ละตัว
 
 ```text
 String ที่เจอใน backend:
@@ -171,6 +175,47 @@ rows
 ⚠️ .forEach() ต่อ chain ไม่ได้ เพราะคืน undefined
 ```
 
+
+## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ
+
+```js
+// ❌ ผิด — map แล้วลืมใช้ผลลัพธ์
+rows.map(r => r.username)   // สร้าง array แต่ไม่เก็บไว้!
+
+// ✅ ถูก
+const names = rows.map(r => r.username)
+```
+
+```js
+// ❌ ผิด — ใช้ find แล้วไม่เช็ค undefined
+const user = rows.find(r => r.id === 999)
+console.log(user.username)   // TypeError: Cannot read properties of undefined
+
+// ✅ ถูก — เช็คก่อนเสมอ
+const user = rows.find(r => r.id === 999)
+if (!user) return res.status(404).json({ success: false, message: 'Not found' })
+console.log(user.username)   // ปลอดภัย
+```
+
+```js
+// ❌ ผิด — forEach แล้วพยายาม chain ต่อ
+const names = rows.forEach(r => r.username).filter(...)
+// TypeError: Cannot read properties of undefined (forEach returns undefined)
+
+// ✅ ถูก — ถ้าต้องการ chain ใช้ map
+const names = rows.map(r => r.username).filter(n => n !== '')
+```
+
+```js
+// ❌ ผิด — reduce ไม่มี initialValue แล้ว array ว่าง
+const total = [].reduce((sum, n) => sum + n)
+// TypeError: Reduce of empty array with no initial value
+
+// ✅ ถูก — ใส่ 0 เสมอ
+const total = [].reduce((sum, n) => sum + n, 0)   // 0
+```
+
+---
 
 ## 💻 ตัวอย่างโค้ด (Code Implementation)
 

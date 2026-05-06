@@ -1,270 +1,192 @@
 # 📘 JavaScript + Node.js: Content Pattern & Standard
 
-คู่มือและมาตรฐานการเขียนเนื้อหาสำหรับเอกสารประกอบการเรียนการสอน JavaScript และ Node.js สำหรับการแข่งขัน WorldSkill 2026 Web Technologies เน้นการสร้าง REST API Backend เป็นหลัก
+คู่มือมาตรฐานการเขียนเนื้อหาสำหรับการแข่งขัน WorldSkill 2026 Web Technologies — เน้นสร้าง REST API Backend
 
 ---
 
-## ⚙️ กฎการสร้างเนื้อหาบทเรียน (Content Generation Rules)
+## ⚙️ กฎการสร้างเนื้อหา
 
-เมื่อต้องสร้างเนื้อหาใหม่ ผู้เขียน/ผู้สร้าง ต้องปฏิบัติตามกฎเหล็กดังนี้:
+1. **Naming Convention:** ใช้รูปแบบ `XX-topic.md` มีเลขลำดับนำหน้าเสมอ, Lab ใช้ `99-lab.md`, เฉลยอยู่ใน `answers/`
 
-1. **Naming Convention ตรงตามโครงสร้าง:** ใช้รูปแบบโฟลเดอร์รายหัวข้อ เช่น `backend/` และไฟล์ย่อย `01-topic.md`
-2. **เน้นบริบท REST API:** ตัวอย่างโค้ดทุกชิ้นต้องสามารถรันได้ใน Node.js + Express เป็นหลัก ไม่อิงกับ Frontend Framework
-3. **JavaScript + Node.js เป็น Tech Stack หลัก:** โฟกัสที่ JavaScript (ES6+) และ Node.js runtime เป็นแกนกลาง ใช้เฉพาะ npm packages ที่กำหนดเท่านั้น (`express`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `dotenv`, `pdfkit`)
-4. **Comprehensive Theory & Visuals:** ทฤษฎีต้อง "อัดแน่นและละเอียดที่สุด" และต้องอธิบายโครงสร้างผ่าน **ASCII Art** ให้เห็นภาพชัดเจน โดยเฉพาะ flow ของ Request/Response และ Middleware Chain
-5. **Usable Code Examples:** โค้ดตัวอย่างต้องสมบูรณ์ คัดลอกแล้วรันได้ทันทีโดยไม่ต้องแก้ไขเพิ่มเติม (มี `require` ครบ, มี context เพียงพอ)
-6. **Creative yet Accessible Exercises:** โจทย์ Mini Exercise ต้องมีความคิดสร้างสรรค์ (แตกต่างจากตัวอย่าง) แต่ **ห้ามยากเกินขอบเขตของทฤษฎีที่เพิ่งเรียน** เพื่อให้ทำหน้าที่เป็น "การทบทวน" อย่างแท้จริง
-7. **เนื้อหาต้องครบองค์ประกอบ:** ทุกไฟล์ต้องมี ทฤษฎี + ASCII Art อย่างน้อย 1 ชิ้น + ตัวอย่างโค้ดที่รันได้ + Mini Exercise อย่างน้อย 2 ข้อ
-8. **Progressive Difficulty ระหว่างบท:** แต่ละบทต้อง **build on** ความรู้จากบทก่อนหน้า ห้ามใช้ concept ที่ยังไม่ได้สอน และ `index.md` ของทุกบทต้องระบุ prerequisite ไว้ชัดเจน
-9. **ความยาวและความลึกซึ้งของเนื้อหา (Depth & Length):** เนื้อหาของแต่ละไฟล์ (รวมถึงไฟล์ทฤษฎี Lab และเฉลย) ต้องมีความยาวและอัดแน่นไปด้วยความรู้ โดยกำหนดให้ **ต้องมีอย่างน้อย 300 บรรทัดขึ้นไปต่อ 1 ไฟล์** เพื่อให้ครอบคลุมทฤษฎีเชิงลึก, โฟลว์ชาร์ต ASCII, Edge Cases, การอธิบายโค้ดที่ละเอียดยิบ และ Best Practices
-10. **อ้างอิงแหล่งข้อมูลจาก MDN และ Official Docs:** ทุกไฟล์เนื้อหาต้องมีส่วน `## 📚 แหล่งอ้างอิง` ท้ายไฟล์เสมอ โดยลิงก์ไปยัง MDN Web Docs, Node.js official docs, หรือ npm package docs ที่เกี่ยวข้องกับหัวข้อนั้นโดยตรง เพื่อให้นักเรียนสามารถศึกษาเพิ่มเติมจากแหล่งที่น่าเชื่อถือและเป็นปัจจุบันได้
-11. **ไฟล์เฉลยต้องครบทุกหัวข้อ:** ทุกไฟล์เนื้อหา `XX-topic.md` ที่มี Mini Exercise หรือ Challenge ต้องมีไฟล์เฉลยคู่ `answers/XX-topic-answers.md` เสมอ — ไม่ใช่แค่ไฟล์ lab เท่านั้น
+2. **Zero to Hero:** เขียนสำหรับคนที่ไม่มีพื้นฐานเลย — ศัพท์เทคนิคทุกคำที่ใช้ครั้งแรกต้องมีคำอธิบายภาษาไทยกำกับ และทุก concept ใหม่ต้องมีการเปรียบเทียบกับชีวิตจริง เช่น "`const` เหมือนป้ายชื่อที่ติดกาวถาวร"
+
+3. **Why Before How:** ทุกหัวข้อต้องเริ่มด้วย "ทำไมถึงต้องรู้เรื่องนี้" ก่อนเสมอ — อธิบายปัญหาที่ concept นี้แก้ได้ก่อนอธิบาย syntax
+
+4. **Scaffold — ง่ายก่อนเสมอ:** ตัวอย่างโค้ดแรกต้องรันด้วย `node` ได้ทันที ไม่ต้องมี package ใดๆ — ค่อยเพิ่ม express/pool ในแท็บถัดไป
+
+5. **Usable Code:** โค้ดทุก block ต้องสมบูรณ์ คัดลอกแล้วรันด้วย `node` ได้ทันที — ห้ามมีโค้ดที่ต้องเติม import หรือ context เพิ่ม
+
+6. **โค้ดกระชับ:** แต่ละ code block ไม่ควรเกิน ~20 บรรทัด — ถ้ายาวกว่านั้นให้แยกเป็น block ใหม่ ห้ามยัดโค้ดหลาย concept ไว้ใน block เดียว
+
+7. **องค์ประกอบบังคับ:** ทุกไฟล์ต้องมี — ทฤษฎี + ASCII Art + ส่วน Common Mistakes + ตัวอย่างโค้ดรันได้ + Mini Exercise 2 ข้อ + แหล่งอ้างอิง MDN
+
+8. **โจทย์ต้องต่างจากตัวอย่าง:** Mini Exercise ต้องให้ประยุกต์ใช้ ไม่ใช่ copy ตัวอย่าง — ระดับความยากต้องไม่เกินทฤษฎีที่เพิ่งสอน
+
+9. **Clarity over Length:** เป้าหมายคือให้เข้าใจ ไม่ใช่ให้ยาว — ห้ามยืดหรืออธิบายซ้ำ
+
+10. **ไฟล์เฉลยครบทุกหัวข้อ:** ทุก `XX-topic.md` ที่มี Exercise ต้องมี `answers/XX-topic-answers.md` คู่กัน พร้อมอธิบายเหตุผลทุกขั้นตอน
+
+11. **JavaScript Scope:** ทุกไฟล์ใน `01-javascript-basics/` ต้องใช้ pure JavaScript เท่านั้น — ห้ามอ้างอิง `req`, `res`, `next`, `pool.execute()`, Express, JWT หรือ library ใดๆ ก่อนถึง section ที่สอนเรื่องนั้น concept ที่อธิบายควรรันด้วย `node` ได้โดยไม่ต้องลง package
 
 ---
 
-## 📁 Naming Convention (โครงสร้างโฟลเดอร์และไฟล์)
+## 📁 โครงสร้างไฟล์
 
-โครงสร้างหลักจะแบ่งตาม **หมวด (Section)** -> **หัวข้อย่อย (Topic)**
-
-| ประเภท | รูปแบบโฟลเดอร์/ไฟล์ | ตัวอย่าง |
-| :--- | :--- | :--- |
-| โฟลเดอร์หมวด | `backend/` หรือ `frontend/` | `backend/` |
-| ไฟล์ภาพรวมหมวด | `index.md` | `backend/index.md` |
-| ไฟล์เนื้อหาทฤษฎี | `XX-topic-name.md` (มีเลขลำดับ) | `backend/01-javascript-basics.md` |
-| ไฟล์แล็บปฏิบัติ | `99-lab-topic.md` (ใช้เลข **99 เสมอ** เพื่อให้ไฟล์ Lab ไปอยู่ท้ายสุดของ Sidebar เสมอ ไม่ว่าหมวดนั้นจะมีกี่หัวข้อ) | `backend/99-lab-submission-api.md` |
-| ไฟล์เฉลยหัวข้อ | `answers/XX-topic-answers.md` (อยู่ใน subfolder `answers/`) | `backend/01-javascript-basics/answers/01-variables-answers.md` |
-| ไฟล์เฉลย lab | `answers/99-lab-answers.md` (อยู่ใน subfolder `answers/`) | `backend/01-javascript-basics/answers/99-lab-answers.md` |
-
-> ⚠️ **หมายเหตุเรื่องไฟล์เฉลย:** โฟลเดอร์ `answers/` จะ **ไม่ถูกเชื่อมต่อกับ Sidebar** โดยตรง การเข้าถึงเฉลยและวิธีเปิดไฟล์เหล่านี้จะระบุไว้ใน `README.md` เท่านั้น ห้ามใส่ลิงก์เฉลยในเนื้อหาบทเรียนโดยเด็ดขาด
-
-**ตัวอย่างโครงสร้างหมวด (01-javascript-basics):**
 ```
 01-javascript-basics/
 ├── index.md
 ├── 01-variables.md
 ├── 02-functions.md
-├── 03-string-array-methods.md
-├── 04-async-await.md
-├── 05-destructuring.md
-├── 06-template-literals.md
-├── 07-optional-chaining.md
-├── 08-try-catch.md
-├── 09-async-patterns.md
-├── 10-math-number.md
-├── 99-lab.md                         ← Lab (เสมออยู่ท้ายสุด)
+├── ...
+├── 99-lab.md
 └── answers/
-    ├── 01-variables-answers.md       ← เฉลยทุก topic ที่มี Exercise
-    ├── 02-functions-answers.md
-    ├── 03-string-array-methods-answers.md
-    ├── 04-async-await-answers.md
-    ├── 05-destructuring-answers.md
-    ├── 06-template-literals-answers.md
-    ├── 07-optional-chaining-answers.md
-    ├── 08-try-catch-answers.md
-    ├── 09-async-patterns-answers.md
-    ├── 10-math-number-answers.md
-    └── 99-lab-answers.md             ← เฉลย lab แยกต่างหาก
+    ├── 01-variables-answers.md
+    ├── ...
+    └── 99-lab-answers.md
 ```
+
+> โฟลเดอร์ `answers/` ไม่อยู่ใน Sidebar — วิธีเข้าถึงระบุใน `README.md` เท่านั้น
 
 ---
 
-## 🏅 Content Standard — Layout Blueprint
-
-โครงสร้างหน้าเว็บ (Markdown) ต้องใช้ Layout ด้านล่างนี้เป็นแกนกลางในการสร้างไฟล์เนื้อหาทุกครั้ง เพื่อความสม่ำเสมอ:
+## 🏅 Layout Blueprint
 
 ````markdown
 # ชื่อหัวข้อ
 
-> 💡 **เป้าหมาย:** สรุปสั้นๆ 1-2 บรรทัดว่าหัวข้อนี้สำคัญอย่างไรและนักเรียนจะได้เรียนรู้อะไร
+> 💡 **เป้าหมาย:** หลังจากเรียนหัวข้อนี้ คุณจะสามารถ...
 
 ## 📖 ทฤษฎีและแนวคิด (Theory & Concepts)
-[อธิบายทฤษฎีพื้นฐานที่นักเรียนต้องรู้ก่อนลงมือเขียนโค้ด โดยต้องลงรายละเอียดจากง่ายไปยาก พร้อมวาดภาพประกอบแบบ ASCII Art]
+
+### 1. ทำไมถึงต้องรู้เรื่องนี้?
+[อธิบายปัญหาที่ concept นี้แก้ได้ + เปรียบเทียบกับชีวิตจริง]
+
+### 2. [concept] คืออะไร?
+[อธิบายด้วยภาษาง่ายๆ + ASCII Art]
 
 ```text
-[ตัวอย่าง ASCII Art อธิบายการทำงาน — เช่น Middleware Chain]
-
-Request POST /api/my-submission
-    |
-    v
-+------------------+
-|  autoClose       |  ← เช็ค session หมดเวลา (global middleware)
-+------------------+
-    |
-    v
-+------------------+
-|  authenticate    |  ← jwt.verify() → req.user = { id, role, ... }
-+------------------+
-    |
-    v
-+------------------+
-|  authorize       |  ← roles.includes(req.user.role)
-+------------------+
-    |
-    v
-+------------------+
-|  controller      |  ← business logic + DB query
-+------------------+
-    |
-    v
-Response { success: true, data: {...}, meta: {} }
+[ASCII Art — บังคับอย่างน้อย 1 ชิ้น]
 ```
 
-## 💻 ตัวอย่างโค้ด (Code Implementation)
-[หลังจากอธิบายทฤษฎีแล้ว ให้แสดงตัวอย่างโค้ดที่รันได้จริงใน Node.js + Express]
+### 3. วิธีใช้งาน
+[syntax และตัวอย่างสั้นๆ จากง่ายไปยาก]
+
+### 4. ใช้ที่ไหนในโปรเจกต์?
+[ระบุ controller/middleware ที่เกี่ยวข้อง]
+
+## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ
+
+```js
+// ❌ ผิด — อธิบายว่าจะเกิดอะไร
+// ✅ ถูก — อธิบายว่าทำไม
+```
+
+## 💻 ตัวอย่างโค้ด
 
 ::: code-group
-```js [controller.js]
-// [1] คอมเมนต์อธิบายบรรทัดสำคัญ
-async function createSubmission(req, res) {
-  const { frontend_url, backend_url } = req.body
-  // ...
-  res.status(201).json({ success: true, data: newRow, meta: {} })
-}
+```js [01-พื้นฐาน.js]
+// รันด้วย node ได้ทันที ไม่ต้องมี package
 ```
-
-```js [routes.js]
-const router = require('express').Router()
-router.post('/my-submission', authenticate, authorize('candidate'), createSubmission)
-module.exports = router
+```js [02-project-usage.js]
+// ตัวอย่างจากโปรเจกต์จริง
 ```
 :::
 
-**Expected Output (HTTP Response):**
-```json
-{
-  "success": true,
-  "data": { "id": 1, "frontend_url": "http://...", "status": "pending" },
-  "meta": {}
-}
+**Expected Output:**
+```
+...
 ```
 
-## 🎯 โจทย์ฝึกปฏิบัติเสริมความเข้าใจ (Mini Exercise)
-[โจทย์ที่สั่ง **ต้องแตกต่าง** จากตัวอย่างโค้ดด้านบนอย่างสิ้นเชิง เพื่อบังคับให้นักเรียนประยุกต์ใช้ความรู้ (Apply) ไม่ใช่แค่ทำซ้ำ (Duplicate)]
-- **โจทย์ที่ 1:** ให้นักเรียนเขียน controller function ที่...
-- **โจทย์ที่ 2:** ให้นักเรียนแก้ไขโค้ดให้รองรับ...
+## 🎯 Mini Exercise
 
-::: details 💡 คำใบ้ (Hint)
-[ใส่คำใบ้เล็กน้อยเพื่อช่วยนักเรียนทบทวน โดยให้ซ่อนเอาไว้ในกล่อง details]
+**โจทย์ที่ 1:** [input คืออะไร / output ที่ต้องการคืออะไร]
+
+::: details 💡 คำใบ้
+[ชี้ทิศทางโดยไม่เฉลย]
 :::
 
-## 🔥 Challenge (โจทย์ท้าทาย!)
-[เพิ่มความท้าทายให้นักเรียนคิดด้วยตัวเอง]
-- **โจทย์:** ให้นักเรียนลองสร้าง... โดย **ห้าม** เลื่อนกลับไปดูโค้ดตัวอย่างด้านบน ให้ใช้ความจำและความเข้าใจเขียนขึ้นมาใหม่ทั้งหมด
+**โจทย์ที่ 2:** [...]
 
-## 🗣️ ทบทวน (Review)
-::: details ❓ คำถามทบทวนความเข้าใจ
-**คำถาม:** ทำไมเราถึงต้องใช้... ?
-**แนวคำตอบ:** เพราะ...
+## 🔥 Challenge
+
+**โจทย์:** [...]
+
+## 🗣️ ทบทวน
+
+::: details ❓ [คำถาม]
+**คำถาม:** ...
+**แนวคำตอบ:** ...
 :::
 
-## 📚 แหล่งอ้างอิง (References)
-- [MDN Web Docs — ชื่อหัวข้อ](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/...)
-- [Node.js Docs — ชื่อ module](https://nodejs.org/api/...)
-- [npm — ชื่อ package](https://www.npmjs.com/package/...)
+## 📚 แหล่งอ้างอิง
+
+| หัวข้อ | แหล่งอ้างอิง |
+|--------|-------------|
+| [...] | [MDN — ...](https://developer.mozilla.org/...) |
 ````
+
+> **VitePress Callout:** ใช้ `::: tip` สำหรับเกร็ดเพิ่มเติม และ `::: warning` สำหรับข้อควรระวัง ได้ทุก section
 
 ---
 
-## 📝 Lab Pattern (โครงสร้างแล็บปฏิบัติประจำหมวด)
-
-สำหรับไฟล์ `99-lab-topic.md` ซึ่งจะเป็นการนำเนื้อหาย่อยทั้งหมดในหมวดนั้นๆ มารวมกันเพื่อสร้าง API Endpoint จริงๆ โครงสร้างจะเน้นไปที่เป้าหมายและขั้นตอนการทำ:
+## 📝 Lab Blueprint
 
 ````markdown
-# 💻 Lab: ชื่อ API ประจำหมวด
+# 🧪 Lab: [ชื่อ]
 
-> 💡 **เป้าหมาย:** สังเคราะห์ความรู้ทั้งหมดที่เรียนในหมวดนี้ออกมาเป็น REST API Endpoint ที่ทำงานได้จริง ทดสอบด้วย Postman หรือ curl
+> 💡 **เป้าหมาย:** สังเคราะห์ความรู้ทั้งหมดในหมวดนี้เป็น API endpoint ที่รันได้จริง
 
-## 📖 ภาพรวมของ API (API Overview)
-[อธิบายว่าจะสร้าง endpoint อะไร รับ Request แบบไหน ตอบ Response อะไร พร้อมวาด ASCII Art แสดง Flow การทำงาน]
+## ภาพรวม
 
 ```text
-[Flow ของ API]
-Client
-  |  POST /api/my-submission
-  |  Authorization: Bearer <token>
-  |  Body: { frontend_url, backend_url }
-  v
-authenticate → authorize('candidate')
-  |
-  v
-getActiveSession() → session.status === 'open' ?
-  |  ไม่ → 403 Forbidden
-  v  ใช่ → ไปต่อ
-checkDuplicateSubmission()
-  |  ซ้ำ → 409 Conflict
-  v  ไม่ซ้ำ → ไปต่อ
-INSERT INTO submissions ...
-  |
-  v
-201 Created: { success: true, data: {...}, meta: {} }
+[ASCII Art แสดง flow ของ API]
 ```
 
-## ⏱️ เวลาที่ใช้: [ระบุเวลา เช่น 60 นาที]
+## ขั้นตอน
 
-## 📝 ขั้นตอนการทำงาน (Step-by-Step)
-### ขั้นตอนที่ 1: สร้าง Route
-- [ ] สร้างไฟล์ `routes/submissions.js`
-- [ ] กำหนด method, path, middlewares, controller
+- [ ] ขั้นตอนที่ 1: ...
+- [ ] ขั้นตอนที่ 2: ...
+- [ ] ทดสอบ Happy Path และ Error Cases
 
-### ขั้นตอนที่ 2: สร้าง Controller
-- [ ] ตรวจสอบ session status
-- [ ] ตรวจสอบ submission ซ้ำ
-- [ ] INSERT ข้อมูลลงฐานข้อมูล
-- [ ] ส่ง response format ที่ถูกต้อง
-
-### ขั้นตอนที่ 3: ทดสอบ
-- [ ] ทดสอบ Happy Path (ส่งสำเร็จ)
-- [ ] ทดสอบ Error Cases (session ปิด, submission ซ้ำ, ไม่มี token)
-
-## 🔥 Challenge (โจทย์ท้าทาย สำหรับคนที่ทำเสร็จก่อนเวลา!)
-- **โจทย์:** [โจทย์ที่สั่งให้เพิ่มฟีเจอร์ โดยใช้ความรู้เดิม แต่มีความซับซ้อนขึ้น เช่น เพิ่ม URL validation, เพิ่ม pagination]
+## 🔥 Challenge (สำหรับคนที่ทำเสร็จก่อนเวลา)
 ````
 
 ---
 
-## 📋 Chapter Index Blueprint (โครงสร้าง `index.md` ภาพรวมหมวด)
-
-ไฟล์ `index.md` ทุกไฟล์ต้องประกอบด้วย 4 ส่วนนี้เสมอ เพื่อให้นักเรียนเข้าใจภาพรวมและเตรียมตัวได้ก่อนเรียน:
+## 📋 Index Blueprint
 
 ````markdown
 # หมวดที่ X: ชื่อหมวด
 
-> 💡 **ภาพรวม:** อธิบายสั้นๆ ว่าหมวดนี้สอนอะไร และนักเรียนจะสามารถทำอะไรได้หลังจากเรียนจบ
+> ภาพรวม: ...
 
-## 🎯 สิ่งที่จะได้เรียนรู้ในหมวดนี้
-- ✅ [หัวข้อที่ 1]
-- ✅ [หัวข้อที่ 2]
-- ✅ [หัวข้อที่ 3]
+## สิ่งที่จะได้เรียนรู้
+- ✅ ...
 
-## 🔗 Prerequisite (ความรู้ที่ต้องมีก่อน)
-> ⚠️ นักเรียนควรเข้าใจสิ่งต่อไปนี้ก่อนเริ่มหมวดนี้:
-- [ความรู้จากหมวดก่อนหน้าที่จำเป็น เช่น "JavaScript พื้นฐาน (หมวดที่ 1)"]
-- [ถ้าเป็นหมวดแรกให้ระบุว่า "ไม่มี — เริ่มจาก Zero ได้เลย"]
+## Prerequisite
+- [หมวดก่อนหน้า] หรือ "ไม่มี — เริ่มจาก Zero ได้เลย"
 
-## 📚 หัวข้อในหมวดนี้
+## หัวข้อในหมวดนี้
 | ลำดับ | หัวข้อ | ไฟล์ |
 | :---: | :--- | :--- |
-| 01 | [ชื่อหัวข้อ] | `01-topic.md` |
-| 02 | [ชื่อหัวข้อ] | `02-topic.md` |
-| 🧪 Lab | [ชื่อ Lab] | `99-lab-topic.md` |
+| 01 | ... | `01-topic.md` |
 ````
 
 ---
 
-## 🚫 Anti-Patterns (สิ่งที่ต้องหลีกเลี่ยง)
+## 🚫 Anti-Patterns
 
 | ❌ ห้ามทำ | ✅ ควรทำแทน |
 | :--- | :--- |
-| โค้ดล้วนไม่มีทฤษฎี | ต้องอธิบายทฤษฎีและมี **ASCII Art** เพื่อให้เห็น flow ของ Request → Middleware → Controller → Response ก่อนเสมอ |
-| ไม่แสดง Expected Output ของโค้ด | ต้องมีบล็อก `Expected Output (HTTP Response):` ท้ายทุกตัวอย่างโค้ดเสมอ ในรูปแบบ JSON |
-| โจทย์แบบฝึกหัดเหมือนกับตัวอย่างโค้ดเป๊ะ | โจทย์ (Mini Exercise) ต้อง **แตกต่าง** จากตัวอย่าง เพื่อบังคับให้ประยุกต์ใช้ความรู้ |
-| ใช้ตัวอย่างที่ซับซ้อนเกินบทที่สอน | ตัวอย่างโค้ดต้องอยู่ใน **ขอบเขตของทฤษฎีในหมวดนั้นเท่านั้น** |
-| ชื่อไฟล์ยาวและไม่มีลำดับ | ใช้ `01-topic.md`, `02-topic.md` เพื่อจัดเรียงใน Sidebar ให้สวยงาม |
-| ไม่มีโจทย์ฝึกปฏิบัติในแต่ละหัวข้อ | ต้องมีแท็บ `## 🎯 โจทย์ฝึกปฏิบัติเสริมความเข้าใจ` ทุกครั้ง |
-| ใส่ลิงก์เฉลยในเนื้อหาบทเรียนหรือ Sidebar | เฉลยต้องอยู่ใน `answers/` subfolder เท่านั้น **ห้ามระบุที่อยู่ในเนื้อหา** — วิธีเข้าถึงเฉลยให้เขียนไว้ที่ `README.md` แห่งเดียว |
-| ใช้ npm package นอกเหนือจากที่กำหนด | ยึดเฉพาะ `express`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `dotenv`, `pdfkit`, `cors` เท่านั้น จนกว่าจะถึงหมวดที่กำหนดให้ใช้อื่น |
-| Response format ไม่ตรง spec | ทุก success response ต้องมี `{ success, data, meta }` และ error ต้องมี `{ success: false, message }` เท่านั้น — ห้ามเปลี่ยน format |
-| ใส่ค่าตัวแปรใน SQL string โดยตรง | ใช้ `?` placeholder และ `pool.execute(sql, [params])` ทุกครั้ง — ห้าม string concat ใน SQL เด็ดขาด |
-| ไม่มีไฟล์เฉลยประจำหัวข้อ | ทุก `XX-topic.md` ที่มี Mini Exercise ต้องมี `answers/XX-topic-answers.md` คู่กันเสมอ — เฉลยต้องอธิบายเหตุผลทุกขั้นตอน ไม่ใช่แค่โค้ดเฉลย |
-| ไม่มีแหล่งอ้างอิง | ทุกไฟล์เนื้อหาต้องมีส่วน `## 📚 แหล่งอ้างอิง` พร้อมลิงก์ MDN หรือ official docs ที่ตรงกับหัวข้อนั้น |
-| ใช้ `---` (horizontal rule) คั่นระหว่างหัวข้อย่อย `### X.` ใน Section ทฤษฎี | **ห้ามใช้ `---` ระหว่างหัวข้อย่อยภายใน `## 📖 ทฤษฎีและแนวคิด` เด็ดขาด** — หัวข้อ `###` แต่ละอันเป็นโครงสร้างของ Markdown เอง ไม่จำเป็นต้องใช้เส้นคั่น `---` จะทำให้ Sidebar กระพิบและ layout แตก ใช้ `---` ได้เฉพาะระหว่าง Section ใหญ่ (`##`) เท่านั้น |
+| เริ่มทฤษฎีด้วย syntax หรือตารางทันที | เริ่มด้วย "ทำไมถึงต้องรู้เรื่องนี้" ก่อนเสมอ |
+| ใช้ศัพท์เทคนิคโดยไม่อธิบาย | อธิบายทุกคำที่ใช้ครั้งแรก เช่น "Scope (ขอบเขตที่ตัวแปรมีชีวิตอยู่)" |
+| ตัวอย่างแรกมี express / pool / middleware | ตัวอย่างแรกต้องเป็น pure JS รันด้วย `node` ได้ทันที |
+| วางโค้ดโดยไม่มีคำนำ | ทุก code block ต้องมีประโยคอธิบายก่อนว่าทำไมถึงเขียนแบบนี้ |
+| ไม่มี section Common Mistakes | ต้องมี `## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ` ทุกไฟล์ |
+| ไม่มีการเปรียบเทียบชีวิตจริง | ทุก concept ใหม่ต้องมีอุปมา เช่น async = "สั่งอาหารแล้วรับบัตรคิว" |
+| อธิบาย concept เดิมซ้ำข้ามไฟล์ | สอนครั้งเดียว — ไฟล์ถัดไปลิงก์ไปแทน |
+| ใช้ `---` คั่นระหว่าง `###` ใน section ทฤษฎี | ห้ามใช้ `---` ระหว่าง `###` — ใช้ได้เฉพาะระหว่าง `##` เท่านั้น |
+| โจทย์เหมือนตัวอย่างโค้ดเป๊ะ | โจทย์ต้องบังคับให้ประยุกต์ใช้ ไม่ใช่ copy |
+| ไม่มี Expected Output | ทุกตัวอย่างโค้ดต้องแสดงผลลัพธ์ที่คาดหวัง |
+| โค้ด block ยาวเกิน 20 บรรทัด | แยกเป็น block ใหม่ หรือตัด concept ที่ไม่จำเป็นออก |
+| ใช้ `req`/`res`/`pool` ใน section JavaScript พื้นฐาน | ใช้ pure JS — `setTimeout`, custom Promise, plain function เท่านั้น |

@@ -1,6 +1,10 @@
 # async / await
 
-> 💡 **เป้าหมาย:** เข้าใจว่า async/await คืออะไร ทำงานอย่างไร และใช้ถูกต้องในทุก controller — เพราะทุกคำสั่งที่ติดต่อ database (`pool.execute()`) และทุกการ verify JWT ใช้ async/await ทั้งหมด
+::: warning Prerequisite
+ควรเรียน **08 (try/catch)** และ **09 (Async Patterns)** ก่อน — หัวข้อนี้ต้องใช้ความรู้เรื่อง Promise และ try/catch เป็นพื้นฐาน
+:::
+
+> 💡 **เป้าหมาย:** หลังจากเรียนหัวข้อนี้ คุณจะสามารถเขียน async function, ใช้ `await` รอผลจาก async operation ได้ถูกต้อง และจัดการ error ด้วย `try/catch` ใน async context ได้
 
 
 ## 📖 ทฤษฎีและแนวคิด (Theory & Concepts)
@@ -88,90 +92,150 @@ const getData = async () => {
   console.log(result)  // Promise { <pending> }  ← ผิด!
 ```
 
-### 5. Pattern ที่ใช้กับ mysql2 pool.execute()
+### 5. รับค่าจาก async function อย่างถูกต้อง
 
 ```text
-pool.execute() คืน Promise ที่ resolve เป็น [rows, fields]
-                                              ↑      ↑
-                               array ของ rows  metadata (ไม่ค่อยใช้)
+async function คืน Promise เสมอ → ต้องใช้ await เพื่อรับค่าจริง
 
-วิธีรับค่าที่ถูกต้อง:
-  const [rows] = await pool.execute(sql, [params])
-        ↑
-  Destructuring — รับแค่ rows ตัวแรก ทิ้ง fields
+const fetchUser = async (id) => {
+  await delay(100)   // รอ 100ms (จำลอง async)
+  return { id, username: `user${id}` }
+}
 
-ตัวอย่างจริง:
-  const [rows] = await pool.execute(
-    'SELECT * FROM users WHERE username = ?',
-    [username]   ← ส่ง params เป็น array เสมอ (ป้องกัน SQL Injection)
-  )
+ถ้าใช้ await:
+  const user = await fetchUser(1)
+  console.log(user.username)   // 'user1'  ✓
 
-  rows คือ array เสมอ:
-    ถ้าพบ 1 แถว  → [{ id:1, username:'judge01', ... }]
-    ถ้าพบหลายแถว → [{ ... }, { ... }, ...]
-    ถ้าไม่พบเลย  → []   (array ว่าง ไม่ใช่ null!)
+ถ้าไม่ใช้ await:
+  const user = fetchUser(1)    // Promise { <pending> }
+  console.log(user.username)   // undefined  ✗
 ```
 
 ### 6. Error Handling ด้วย try/catch
 
 ```text
-ถ้า pool.execute() ล้มเหลว (DB ล่ม, SQL ผิด, connection หมด)
-จะ throw error → ต้องดัก error ด้วย try/catch
+ถ้า async operation ล้มเหลว → throw error
+ต้องดักด้วย try/catch ไม่งั้น error จะลอยขึ้นทำให้โปรแกรม crash
 
-const controller = async (req, res) => {
+const fetchData = async (id) => {
+  await delay(100)
+  if (id <= 0) throw new Error('id ต้องมากกว่า 0')
+  return { id, name: `item${id}` }
+}
+
+const getItem = async (id) => {
   try {
-    const [rows] = await pool.execute(sql, [params])
-    res.json({ success: true, data: rows, meta: {} })
+    const data = await fetchData(id)
+    console.log('สำเร็จ:', data)
 
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message, meta: {} })
+    console.log('Error:', err.message)
   }
 }
 
-ถ้าไม่มี try/catch → error จะลอยขึ้นไปและทำให้ server crash!
+getItem(1)    // สำเร็จ: { id: 1, name: 'item1' }
+getItem(-1)   // Error: id ต้องมากกว่า 0
 ```
 
 ### 7. Sequential vs Parallel Async
 
 ```text
-Sequential — รอทีละอัน (ใช้เมื่อ query ที่ 2 ต้องใช้ผลจาก query ที่ 1)
+Sequential — รอทีละอัน (ใช้เมื่อ operation ที่ 2 ต้องใช้ผลจาก operation ที่ 1)
 
-  const [sessions]    = await pool.execute('SELECT ...')
-  const [submissions] = await pool.execute('SELECT ... WHERE session_id = ?', [sessions[0].id])
+  const user    = await fetchUser(1)          // รอ 100ms
+  const profile = await fetchProfile(user.id) // รอ 100ms
+  // รวม: ~200ms
 
-Parallel — รันพร้อมกัน (ใช้เมื่อ query เป็นอิสระต่อกัน)
+Parallel — รันพร้อมกัน (ใช้เมื่อ operation เป็นอิสระต่อกัน)
 
-  const [sessionsP, submissionsP] = await Promise.all([
-    pool.execute('SELECT * FROM test_sessions'),
-    pool.execute('SELECT * FROM submissions'),
+  const [user, settings] = await Promise.all([
+    fetchUser(1),        // เริ่มพร้อมกัน
+    fetchSettings(1),    // เริ่มพร้อมกัน
   ])
-  const [sessions]    = sessionsP
-  const [submissions] = submissionsP
+  // รวม: ~100ms (นานสุดของทั้งคู่)
 
-  ข้อดี: ถ้าแต่ละ query ใช้เวลา 100ms
-         Sequential = 200ms รวม
-         Parallel   = ~100ms รวม (เร็วกว่า 2 เท่า!)
+กฎง่ายๆ: ถ้าต้องใช้ผลจาก await แรกใน await ที่สอง → sequential
+          ถ้า operation ไม่ขึ้นต่อกัน → Promise.all
 ```
 
-### 8. setTimeout กับ async/await — ใช้ใน re-check simulation
+### 8. สร้าง sleep ด้วย setTimeout
 
 ```text
-โปรเจกต์นี้มี re-check ที่ simulate delay 2 วินาที:
+setTimeout ไม่ใช่ async function โดยธรรมชาติ — ต้อง wrap ด้วย Promise ก่อน:
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 
-const recheck = async () => {
-  // อัปเดต status → 'checking'
-  await pool.execute('UPDATE submissions SET status = ? WHERE id = ?', ['checking', id])
+// ใช้งาน
+const processTask = async (id) => {
+  console.log(`[${id}] เริ่ม...`)
+  await sleep(2000)   // หยุดรอ 2 วินาที
+  console.log(`[${id}] เสร็จ!`)
+}
 
-  // รอ 2 วินาที (simulate การตรวจ)
-  await sleep(2000)
+processTask(1)
+// [1] เริ่ม...
+// (รอ 2 วินาที)
+// [1] เสร็จ!
+```
 
-  // อัปเดต status → 'checked' พร้อมคะแนน
-  await pool.execute('UPDATE ...', ['checked', score, id])
+## ⚠️ ข้อผิดพลาดที่มือใหม่มักทำ
+
+```js
+// ❌ ผิด — ลืม async หน้าฟังก์ชัน
+const getScore = () => {
+  const result = await fetchData(1)  // SyntaxError: await is only valid in async functions
+}
+
+// ✅ ถูก — ต้องมี async ทุกฟังก์ชันที่ใช้ await
+const getScore = async () => {
+  const result = await fetchData(1)
 }
 ```
 
+```js
+// ❌ ผิด — ลืม await
+const fetchData = (id) =>
+  new Promise(resolve => setTimeout(() => resolve({ id, name: 'item' }), 100))
+
+const run = async () => {
+  const data = fetchData(1)        // ได้ Promise ไม่ใช่ object!
+  console.log(data.name)           // undefined
+
+  // ✅ ถูก
+  const data2 = await fetchData(1) // รอจน Promise resolve
+  console.log(data2.name)          // 'item'
+}
+```
+
+```js
+// ❌ ผิด — ไม่มี try/catch
+const getItem = async (id) => {
+  const data = await fetchData(id)   // ถ้า reject → โปรแกรม crash!
+  console.log(data)
+}
+
+// ✅ ถูก
+const getItem = async (id) => {
+  try {
+    const data = await fetchData(id)
+    console.log(data)
+  } catch (err) {
+    console.log('Error:', err.message)
+  }
+}
+```
+
+```js
+// ❌ ผิด — await ใน loop ทีละตัว (ช้ามาก!)
+for (const id of ids) {
+  const result = await fetchScore(id)   // รอทีละตัว — 5 ids = 5 × 100ms = 500ms
+}
+
+// ✅ ถูก — ใช้ Promise.all() รันพร้อมกัน
+const results = await Promise.all(ids.map(id => fetchScore(id)))   // ~100ms
+```
+
+---
 
 ## 💻 ตัวอย่างโค้ด (Code Implementation)
 
@@ -200,54 +264,33 @@ const run = async () => {
 run()
 ```
 
-```js [02-pool-execute-pattern.js]
-// ── Pattern ที่ใช้กับ mysql2 (จำลอง pool.execute) ──
+```js [02-try-catch.js]
+// ── async function พร้อม try/catch ──────────────────
 
-// จำลอง pool.execute ที่คืน [rows, fields]
-const pool = {
-  execute: async (sql, params = []) => {
-    const fakeData = [
-      [
-        { id: 1, username: 'judge01',     role: 'judge' },
-        { id: 2, username: 'candidate01', role: 'candidate' },
-      ],
-      []  // fields metadata (ไม่ใช้)
-    ]
-    return fakeData
-  }
+const delay = (ms) => new Promise(r => setTimeout(r, ms))
+
+// จำลอง operation ที่อาจล้มเหลว
+const fetchUser = async (id) => {
+  await delay(50)
+  if (id <= 0) throw new Error('id ต้องมากกว่า 0')
+  return { id, username: `user${id}` }
 }
 
-// Pattern จาก authController, candidatesController ฯลฯ
-const getUsers = async (req, res) => {
+const getUser = async (id) => {
   try {
-    // Destructuring [rows] — รับแค่ rows ทิ้ง fields
-    const [rows] = await pool.execute(
-      'SELECT id, username, role FROM users'
-    )
-
-    // rows เป็น array เสมอ — เช็ค empty ด้วย .length
-    if (rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'No users found',
-        meta: {},
-      })
-    }
-
-    res.json({ success: true, data: rows, meta: {} })
-
+    const user = await fetchUser(id)
+    console.log('สำเร็จ:', user)
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message, meta: {} })
+    console.log('Error:', err.message)
   }
 }
 
-// จำลอง req/res
-const mockRes = {
-  status: (code) => ({ json: (data) => console.log(`[${code}]`, data) }),
-  json: (data) => console.log('[200]', data),
+const run = async () => {
+  await getUser(1)    // สำเร็จ
+  await getUser(-1)   // Error
 }
 
-getUsers({}, mockRes)
+run()
 ```
 
 ```js [03-sequential-parallel.js]
@@ -301,7 +344,8 @@ simulateRecheck(42)
 กำลัง query...
 ได้ข้อมูลแล้ว: { id: 1, username: 'user1' }
 ผลลัพธ์: { id: 1, username: 'user1' }
-[200] { success: true, data: [ { id: 1, username: 'judge01', role: 'judge' }, { id: 2, ... } ], meta: {} }
+สำเร็จ: { id: 1, username: 'user1' }
+Error: id ต้องมากกว่า 0
 sequential: ~300ms
 parallel: ~200ms
 [42] status: checking
@@ -313,21 +357,27 @@ parallel: ~200ms
 **โจทย์ที่ 1:** โค้ดด้านล่างมีข้อผิดพลาด 3 จุด ให้หาและแก้ไข:
 
 ```js
-const getSession = (req, res) => {
-  const [rows] = pool.execute('SELECT * FROM test_sessions ORDER BY id DESC LIMIT 1')
+const fetchItems = (id) =>
+  new Promise(resolve => setTimeout(() => resolve([{ id, name: 'item' }]), 50))
 
-  if (rows.length === 0) {
-    return res.status(404).json({ success: false, message: 'No session' })
+const getItem = (id) => {
+  const items = fetchItems(id)
+
+  if (items.length === 0) {
+    console.log('ไม่พบ')
+    return
   }
 
-  res.json({ success: true, data: rows[0] })
+  console.log(items[0])
 }
+
+getItem(1)
 ```
 
 ::: details 💡 คำใบ้ (Hint)
 - ฟังก์ชันที่ใช้ `await` ต้องประกาศด้วยอะไร?
-- `pool.execute()` คืน Promise — ถ้าไม่ใช้ `await` จะได้อะไร?
-- ถ้า DB ล้มเหลวระหว่างรัน จะเกิดอะไรขึ้นถ้าไม่มี error handling?
+- `fetchItems()` คืน Promise — ถ้าไม่ใช้ `await` จะ `.length` ได้ไหม?
+- ถ้า Promise reject จะเกิดอะไรขึ้นถ้าไม่มี error handling?
 :::
 
 **โจทย์ที่ 2:** เขียนฟังก์ชัน `fetchUserById(id)` ที่:
@@ -346,18 +396,24 @@ const getSession = (req, res) => {
 
 ## 🔥 Challenge (โจทย์ท้าทาย!)
 
-**โจทย์:** เขียน `recheckController` จำลองที่ทำงานแบบ non-blocking:
+**โจทย์:** เขียนฟังก์ชัน `processTask(id)` ที่ทำงานแบบ non-blocking:
 
-1. รับ `submissionId` จาก `req.params.id`
-2. อัปเดต status เป็น `'checking'` ทันที แล้ว **ตอบ response กลับไปเลย** (ไม่รอให้เสร็จ)
-3. หลังจากตอบ response แล้ว ให้รัน background task ที่:
+1. `console.log` ว่า "task รับแล้ว" ทันที (ไม่รอ)
+2. รัน background task โดย **ไม่ await** — background task ทำสิ่งนี้:
    - รอ 2 วินาที
-   - สุ่มคะแนน `frontend_score` 0–25 และ `backend_score` 0–40
-   - log ผลลัพธ์ออกมา (แทน DB update)
+   - สุ่มคะแนน 0–100
+   - `console.log` ผลลัพธ์
+3. `console.log` ว่า "เสร็จสิ้น" หลัง log "task รับแล้ว"
 
-ทดสอบโดยสร้าง mock req/res และเรียกฟังก์ชัน
+Expected Output:
+```
+task รับแล้ว
+เสร็จสิ้น
+(รอ 2 วินาที...)
+score: 73
+```
 
-> 💡 **힌ต:** ตอบ response ก่อน แล้วค่อยเรียก async function โดยไม่ต้อง `await` มัน — background task จะรันต่อหลัง response ส่งไปแล้ว
+> 💡 **힌ต:** เรียก async function โดยไม่ต้อง `await` มัน — function นั้นจะรันต่อใน background
 
 ## 🗣️ ทบทวน (Review)
 
@@ -365,18 +421,21 @@ const getSession = (req, res) => {
 **คำถาม:** โค้ดสองตัวนี้ต่างกันอย่างไร?
 
 ```js
+const getData = async () =>
+  new Promise(r => setTimeout(() => r({ id: 1 }), 50))
+
 // A
-const [rows] = await pool.execute('SELECT * FROM users')
-console.log(rows.length)
+const a = await getData()
+console.log(a.id)
 
 // B
-const [rows] = pool.execute('SELECT * FROM users')
-console.log(rows.length)
+const b = getData()
+console.log(b.id)
 ```
 
-**แนวคำตอบ:** แบบ A ทำงานถูกต้อง — รอจนได้ข้อมูล แล้ว destructure `[rows]` จาก array ผลลัพธ์
+**แนวคำตอบ:** แบบ A ได้ `1` — `await` รอจน Promise resolve แล้วแกะค่าออกมา
 
-แบบ B: `pool.execute()` คืน `Promise` — การ destructure `[rows]` จาก Promise จะได้ `undefined` ทันที แล้ว `undefined.length` จะ throw `TypeError` ทำให้ server crash
+แบบ B ได้ `undefined` — `b` คือ `Promise { <pending> }` ไม่ใช่ object ดังนั้น `b.id` จึงเป็น `undefined`
 :::
 
 ::: details ❓ คำถามที่ 2: async function คืนค่าอะไร?
@@ -401,22 +460,24 @@ console.log(await getScore())
 **คำถาม:** ควรใช้ `Promise.all` เมื่อไร?
 
 ```js
-// A
-const [a] = await pool.execute(sql1)
-const [b] = await pool.execute(sql2)
+const delay = (ms, val) => new Promise(r => setTimeout(() => r(val), ms))
 
-// B
-const [[a], [b]] = await Promise.all([
-  pool.execute(sql1),
-  pool.execute(sql2),
+// A — sequential รวม ~200ms
+const a = await delay(100, 'user')
+const b = await delay(100, 'settings')
+
+// B — parallel รวม ~100ms
+const [a2, b2] = await Promise.all([
+  delay(100, 'user'),
+  delay(100, 'settings'),
 ])
 ```
 
-**แนวคำตอบ:** ใช้ `Promise.all` (แบบ B) เมื่อ query ทั้งสองเป็น **อิสระต่อกัน** — รันพร้อมกันได้ ประหยัดเวลา
+**แนวคำตอบ:** ใช้ `Promise.all` (แบบ B) เมื่อ operation ทั้งสองเป็น **อิสระต่อกัน** — รันพร้อมกันได้ ประหยัดเวลา
 
-ใช้ sequential (แบบ A) เมื่อ query ที่สองต้องใช้ **ผลจาก query แรก** เช่น ต้องได้ `session.id` ก่อนแล้วค่อย query submissions ของ session นั้น
+ใช้ sequential (แบบ A) เมื่อต้องใช้ **ผลของ operation แรก** ใน operation ที่สอง
 
-ข้อควรระวัง: `Promise.all` จะ reject ทันทีถ้า Promise ใดใด fail — ทุก query ล้มเหลว
+ข้อควรระวัง: `Promise.all` จะ reject ทันทีถ้ามี Promise ใด fail
 :::
 
 ## 📚 แหล่งอ้างอิง
@@ -428,4 +489,3 @@ const [[a], [b]] = await Promise.all([
 | Promise | [MDN — Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) |
 | Promise.all() | [MDN — Promise.all()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all) |
 | setTimeout | [MDN — setTimeout()](https://developer.mozilla.org/en-US/docs/Web/API/setTimeout) |
-| mysql2 pool.execute | [npm — mysql2](https://www.npmjs.com/package/mysql2) |
